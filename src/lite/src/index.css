@@ -25,22 +25,15 @@ body {
 }
 
 .page {
-  max-width: 54rem;
+  max-width: 48rem;
   margin: 0 auto;
-  padding: 3.5rem 1.5rem 6rem;
+  padding: 4rem 1.5rem 6rem;
 }
 
-/* 页头：先回答「这一页是什么、三级怎么咬合」 */
-
-.eyebrow {
-  margin: 0 0 0.6rem;
-  font-size: 13px;
-  letter-spacing: 0.14em;
-  color: var(--accent);
-}
+/* 页头只留标题与一句话：三级的分工写在级标上，不再单独列一遍 */
 
 .masthead h1 {
-  margin: 0 0 1rem;
+  margin: 0 0 0.75rem;
   font-size: 30px;
   line-height: 1.35;
   letter-spacing: 0.01em;
@@ -48,45 +41,10 @@ body {
 
 .lede {
   margin: 0;
-  max-width: 40rem;
   font-size: 16px;
-  line-height: 1.85;
+  line-height: 1.8;
   color: var(--ink-2);
 }
-
-.legend {
-  margin: 1.5rem 0 0;
-  padding: 1rem 0 0;
-  list-style: none;
-  border-top: 1px solid var(--line);
-  display: grid;
-  gap: 0.4rem;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--ink-2);
-}
-
-.legendItem {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-}
-
-.legend .badge {
-  flex: none;
-}
-
-.tally {
-  margin: 1.25rem 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.25rem;
-  font-size: 14px;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
-}
-
-/* 级标：三级只靠这一个色块加缩进区分，不用彩虹色 */
 
 .badge {
   flex: none;
@@ -97,6 +55,7 @@ body {
   border-radius: 0.25rem;
   color: var(--ink-2);
   background: var(--card);
+  white-space: nowrap;
 }
 
 .node--company > .nodeHead .badge {
@@ -111,11 +70,11 @@ body {
   background: var(--accent-soft);
 }
 
-/* 目标：公司级是一张卡，业务与职能两级缩进在上级的关键结果里面 */
+/* 公司级是一张卡；业务与职能缩进在上级的脊线里 */
 
 .node--company {
-  margin-top: 2.5rem;
-  padding: 1.6rem 1.75rem 1.75rem;
+  margin-top: 2.25rem;
+  padding: 1.5rem 1.75rem 1rem;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 0.75rem;
@@ -123,7 +82,7 @@ body {
 }
 
 .node--business {
-  margin-top: 0.9rem;
+  margin: 0.35rem 0 0.6rem;
   padding-left: 1.25rem;
   border-left: 2px solid var(--line-2);
 }
@@ -173,7 +132,6 @@ body {
 
 .node--function > .nodeGoal {
   font-size: 15px;
-  color: var(--ink-2);
 }
 
 /* 关键结果：正文左齐，编号退到右边缘当对齐锚点，不进阅读路径 */
@@ -183,11 +141,12 @@ body {
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 0.75rem;
+  gap: 0.8rem;
 }
 
 .node--company > .krs {
-  gap: 1.4rem;
+  margin-top: 1.1rem;
+  gap: 0;
 }
 
 .krLine {
@@ -202,11 +161,6 @@ body {
   min-width: 0;
   font-size: 15px;
   line-height: 1.75;
-}
-
-.kr--company > .krLine > .krText {
-  font-size: 16px;
-  font-weight: 600;
 }
 
 .krId,
@@ -247,6 +201,75 @@ body {
   color: var(--ink-3);
 }
 
+/* 收起/展开：用原生 details，无脚本；收起时先报这条线的规模 */
+
+.disclosure {
+  margin: 0;
+}
+
+.disclosure > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.85rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure > summary:hover .krText {
+  color: var(--accent);
+}
+
+.disclosure > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 0.25rem;
+}
+
+/* 三角：收起朝右，展开朝下 */
+
+.disclosure > summary::after {
+  content: '';
+  flex: none;
+  align-self: center;
+  width: 0.42rem;
+  height: 0.42rem;
+  margin-left: 0.1rem;
+  border-right: 1.5px solid var(--ink-3);
+  border-bottom: 1.5px solid var(--ink-3);
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+.disclosure[open] > summary::after {
+  transform: rotate(45deg);
+}
+
+.node--company > .krs > li + li > .disclosure > summary {
+  border-top: 1px solid var(--line);
+}
+
+.node--company > .krs > li > .disclosure[open] {
+  padding-bottom: 0.6rem;
+}
+
+.disclosure > summary > .krText {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.krMeta {
+  flex: none;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
 .colophon {
   margin-top: 3rem;
   padding-top: 1rem;
@@ -258,7 +281,7 @@ body {
 
 @media (max-width: 40rem) {
   .page {
-    padding: 2rem 1.1rem 4rem;
+    padding: 2.25rem 1.1rem 4rem;
   }
 
   .masthead h1 {
@@ -266,7 +289,12 @@ body {
   }
 
   .node--company {
-    padding: 1.15rem 1.1rem 1.3rem;
+    padding: 1.15rem 1.1rem 0.75rem;
+  }
+
+  .node--company > .nodeHead {
+    flex-wrap: wrap;
+    gap: 0.35rem;
   }
 
   .node--company > .nodeHead .nodeName {
@@ -285,8 +313,26 @@ body {
     padding-left: 0.7rem;
   }
 
-  .kr--company > .krs,
-  .krs {
-    gap: 0.65rem;
+  /* 窄屏：规模改成第二行，别把标题挤成三行 */
+  .disclosure > summary {
+    flex-wrap: wrap;
+    row-gap: 0.1rem;
+  }
+
+  .disclosure > summary > .krText {
+    flex: 1 1 auto;
+  }
+
+  .disclosure > summary > .krId {
+    order: 2;
+  }
+
+  .disclosure > summary::after {
+    order: 3;
+  }
+
+  .krMeta {
+    order: 4;
+    flex: 1 1 100%;
   }
 }

@@ -4,23 +4,31 @@ import App from './App'
 import { allObjectives } from './models/okr'
 
 describe('执行档案展示页', () => {
-  it('三级标签都在页面上', () => {
+  it('三级标签都在页面上，且自带这级的分工', () => {
     render(<App />)
-    for (const tag of ['公司级', '业务级', '职能级']) {
-      expect(screen.getAllByText(tag).length).toBeGreaterThan(0)
+    const badges: [RegExp, string][] = [
+      [/公司级/, '公司级 · 定方向'],
+      [/业务级/, '业务级 · 定结果'],
+      [/职能级/, '职能级 · 做细分'],
+    ]
+    for (const [pattern, full] of badges) {
+      expect(screen.getAllByText(pattern).length).toBeGreaterThan(0)
+      expect(screen.getAllByText(full).length).toBeGreaterThan(0)
     }
   })
 
-  it('打开即见内容：公司目标与量潮课堂的关键结果', () => {
+  it('打开即见：公司目标加三条业务线入口，其余先收起', () => {
     const { container } = render(<App />)
     const text = container.textContent ?? ''
     expect(text).toContain('从项目制转型产品制，通过自研平台完成平台化的转型。')
-    expect(text).toContain('付费报名与收款确认流程跑通')
-    expect(text).toContain('付费学员走完报名 + 收款确认的完整流程')
-    expect(text).toContain('细分自')
+    expect(text).toContain('量潮数据业务通过平台完成流程并接新单')
+
+    const disclosures = container.querySelectorAll('details')
+    expect(disclosures.length, '一上来只该有三条业务线入口').toBe(3)
+    expect(container.querySelectorAll('details[open]').length, '默认不展开任何一级').toBe(0)
   })
 
-  it('每一条目标与关键结果都渲染，不漏', () => {
+  it('每一条目标与关键结果都在文档里，折叠的也算', () => {
     const { container } = render(<App />)
     const text = container.textContent ?? ''
     const bare = (sentence: string) => sentence.replace(/[。\s]/g, '')
@@ -65,7 +73,7 @@ describe('执行档案展示页', () => {
     }
   })
 
-  it('只读镜像：零按钮、零链接', () => {
+  it('只读：零按钮、零链接，展开靠原生 details', () => {
     const { container } = render(<App />)
     expect(container.querySelectorAll('button').length).toBe(0)
     expect(container.querySelectorAll('a').length).toBe(0)

@@ -1,22 +1,22 @@
 import { childrenOf, objectiveById, objectivesOf } from './models/okr'
 import type { KeyResult, Level, Objective } from './models/okr'
 
-const LEVELS: Level[] = ['company', 'business', 'function']
-
+/** 级标自带这级的分工，页头就不必再讲一遍 */
 const LEVEL_LABEL: Record<Level, string> = {
-  company: '公司级',
-  business: '业务级',
-  function: '职能级',
-}
-
-const LEVEL_NOTE: Record<Level, string> = {
-  company: '定方向：由各业务的目标汇总而成。',
-  business: '定结果：每条关键结果要能验收。',
-  function: '做细分：把业务级关键结果在本职能里重写成要做成的事，不照搬上级原话。',
+  company: '公司级 · 定方向',
+  business: '业务级 · 定结果',
+  function: '职能级 · 做细分',
 }
 
 /** 只比字，不比句号与空白：公司级关键结果与它对应业务目标的目标句本来就是同一句话 */
 const bare = (text: string) => text.replace(/[。\s]/g, '')
+
+/** 收起状态下先报规模：这条业务线下面有几条关键结果、几个职能 */
+function scaleOf(objective: Objective): string {
+  const functions = childrenOf(objective.id).length
+  const keyResults = `${objective.keyResults.length} 条关键结果`
+  return functions > 0 ? `${keyResults} · ${functions} 个职能` : keyResults
+}
 
 function KeyResultRow({ keyResult }: { keyResult: KeyResult }) {
   return (
@@ -39,21 +39,24 @@ function KeyResultRow({ keyResult }: { keyResult: KeyResult }) {
   )
 }
 
-/** 公司级的一条关键结果就是一条业务线的入口：它下面直接接这条业务的目标与关键结果 */
+/**
+ * 公司级的一条关键结果就是一条业务线的入口：收起时只报这条线的规模，
+ * 点开才铺开这条业务的目标、关键结果与它细分到的职能。
+ */
 function CompanyKeyResult({ keyResult }: { keyResult: KeyResult }) {
   const line = objectiveById(keyResult.id)
   return (
-    <li className="kr kr--company">
-      <p className="krLine">
-        <span className="krText">{keyResult.text}</span>
-        <span className="krId">{keyResult.id}</span>
-      </p>
-      {line ? (
-        <ObjectiveBlock
-          objective={line}
-          hideGoal={bare(line.goal) === bare(keyResult.text)}
-        />
-      ) : null}
+    <li>
+      <details className="disclosure">
+        <summary>
+          <span className="krText">{keyResult.text}</span>
+          {line ? <span className="krMeta">{scaleOf(line)}</span> : null}
+          <span className="krId">{keyResult.id}</span>
+        </summary>
+        {line ? (
+          <ObjectiveBlock objective={line} hideGoal={bare(line.goal) === bare(keyResult.text)} />
+        ) : null}
+      </details>
     </li>
   )
 }
@@ -65,6 +68,8 @@ function ObjectiveBlock({
   objective: Objective
   hideGoal?: boolean
 }) {
+  const functionLines = objective.level === 'business' ? childrenOf(objective.id) : []
+
   return (
     <article className={`node node--${objective.level}`}>
       <header className="nodeHead">
@@ -81,14 +86,10 @@ function ObjectiveBlock({
           ),
         )}
       </ul>
-      {objective.level === 'business' && childrenOf(objective.id).length > 0 ? (
-        <p className="split">细分到职能</p>
-      ) : null}
-      {objective.level === 'business'
-        ? childrenOf(objective.id).map((child) => (
-            <ObjectiveBlock key={child.id} objective={child} />
-          ))
-        : null}
+      {functionLines.length > 0 ? <p className="split">细分到职能</p> : null}
+      {functionLines.map((child) => (
+        <ObjectiveBlock key={child.id} objective={child} />
+      ))}
     </article>
   )
 }
@@ -97,27 +98,8 @@ export default function App() {
   return (
     <main className="page">
       <header className="masthead">
-        <p className="eyebrow">执行档案</p>
         <h1>量潮执行档案</h1>
-        <p className="lede">
-          三级目标：公司定方向，业务定结果，职能再把业务结果细分成这条线上要做成的事。
-          上一级由下一级支撑，汇总方向单向。
-        </p>
-        <ul className="legend">
-          {LEVELS.map((level) => (
-            <li className="legendItem" key={level}>
-              <span className="badge">{LEVEL_LABEL[level]}</span>
-              <span>{LEVEL_NOTE[level]}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="tally">
-          {LEVELS.map((level) => (
-            <span className="tallyItem" key={level}>
-              {LEVEL_LABEL[level]} {objectivesOf(level).length} 组
-            </span>
-          ))}
-        </p>
+        <p className="lede">上一级由下一级支撑。点开一条，看它往下怎么分。</p>
       </header>
 
       {objectivesOf('company').map((objective) => (
