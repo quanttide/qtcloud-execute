@@ -1,11 +1,14 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import App from './App'
-import { allObjectives } from './models/okr'
+import { allObjectives, allTenants } from './models/okr'
 
 describe('执行档案展示页', () => {
-  it('三级标签都在页面上，且自带这级的分工', () => {
+  it('每个租户一个标题，三级标签都在页面上', () => {
     render(<App />)
+    for (const tenant of allTenants()) {
+      expect(screen.getAllByText(tenant.name).length).toBeGreaterThan(0)
+    }
     const badges: [RegExp, string][] = [
       [/公司级/, '公司级 · 定方向'],
       [/业务级/, '业务级 · 定结果'],
@@ -17,15 +20,28 @@ describe('执行档案展示页', () => {
     }
   })
 
+  it('两个租户各占一段，量潮科技在前、量潮课堂在后', () => {
+    const { container } = render(<App />)
+    const text = container.textContent ?? ''
+    expect(text.indexOf('量潮科技')).toBeLessThan(text.indexOf('量潮课堂'))
+    expect(container.querySelectorAll('section.tenant').length).toBe(allTenants().length)
+  })
+
   it('打开即见：公司目标加三条业务线入口，其余先收起', () => {
     const { container } = render(<App />)
     const text = container.textContent ?? ''
     expect(text).toContain('从项目制转型产品制，通过自研平台完成平台化的转型。')
     expect(text).toContain('量潮数据业务通过平台完成流程并接新单')
 
-    const disclosures = container.querySelectorAll('details')
-    expect(disclosures.length, '一上来只该有三条业务线入口').toBe(3)
+    expect(container.querySelectorAll('details').length, '一上来只该有三条业务线入口').toBe(3)
     expect(container.querySelectorAll('details[open]').length, '默认不展开任何一级').toBe(0)
+  })
+
+  it('量潮课堂租户的班级目标也上来了', () => {
+    const { container } = render(<App />)
+    const text = container.textContent ?? ''
+    expect(text).toContain('创意班形成稳定的试课与交作业节奏')
+    expect(text).toContain('生产实习按四周一轮跑完')
   })
 
   it('每一条目标与关键结果都在文档里，折叠的也算', () => {

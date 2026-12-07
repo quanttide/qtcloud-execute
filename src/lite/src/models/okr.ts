@@ -1,3 +1,5 @@
+import tenants from '../../data/tenants'
+
 /**
  * 执行档案的契约：三级 OKR 是一棵树。
  *
@@ -5,7 +7,7 @@
  * 数据来源换掉（例如日后接 provider）时页面不动。
  *
  * 两条边都按 id 走，不用文本：
- * - `Objective.parent`：上级目标的 id；公司级不填。
+ * - `Objective.parent`：上级目标的 id；树根不填。
  * - `KeyResult.derivesFrom`：职能级细分自上级哪几条关键结果，填上级 KR 的 id。
  *   一条业务级关键结果常被拆到两条职能线上，所以是数组。
  *
@@ -15,8 +17,13 @@
  *
  * 「关键结果」之后的章节（任务、事项、现状与背景、已暂缓）不进这份契约：它们属于
  * 工作日志与路线图，不进执行档案。
+ *
+ * 租户（tenant）是最外一层：一个租户一棵树。`Objective.tenant` 只在树根（没有 parent 的目标）
+ * 上写一份，下级靠 parent 链归属，不重复填。租户名与顺序在 `data/tenants.ts`。
  */
 export type Level = 'company' | 'business' | 'function'
+
+export type Tenant = { id: string; name: string }
 
 export type KeyResult = {
   /** 公司/业务级用 slug，职能级用 L1 / P1 这类站内编号 */
@@ -28,12 +35,14 @@ export type KeyResult = {
 
 export type Objective = {
   id: string
+  /** 所属租户；只有树根必填，下级靠 parent 链归属 */
+  tenant?: string
   level: Level
   /** 同级内的展示顺序，小者在前 */
   rank: number
   name: string
   goal: string
-  /** 上级目标的 id；公司级不填 */
+  /** 上级目标的 id；树根不填 */
   parent?: string
   keyResults: KeyResult[]
 }
@@ -63,5 +72,16 @@ export function objectivesOf(level: Level): Objective[] {
 export function childrenOf(id: string): Objective[] {
   return allObjectives()
     .filter((objective) => objective.parent === id)
+    .sort((a, b) => a.rank - b.rank)
+}
+
+export function allTenants(): Tenant[] {
+  return tenants
+}
+
+/** 某租户的树根（没有上级的目标）。租户可以没有公司级目标，从业务级开始 */
+export function rootsOf(tenant: string): Objective[] {
+  return allObjectives()
+    .filter((objective) => objective.parent === undefined && objective.tenant === tenant)
     .sort((a, b) => a.rank - b.rank)
 }

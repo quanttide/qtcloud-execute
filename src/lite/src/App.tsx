@@ -1,4 +1,4 @@
-import { childrenOf, objectiveById, objectivesOf } from './models/okr'
+import { allTenants, childrenOf, objectiveById, rootsOf } from './models/okr'
 import type { KeyResult, Level, Objective } from './models/okr'
 
 /** 级标自带这级的分工，页头就不必再讲一遍 */
@@ -64,17 +64,20 @@ function CompanyKeyResult({ keyResult }: { keyResult: KeyResult }) {
 function ObjectiveBlock({
   objective,
   hideGoal = false,
+  hideName = false,
 }: {
   objective: Objective
   hideGoal?: boolean
+  hideName?: boolean
 }) {
+  const isRoot = objective.parent === undefined
   const functionLines = objective.level === 'business' ? childrenOf(objective.id) : []
 
   return (
-    <article className={`node node--${objective.level}`}>
+    <article className={`node node--${objective.level}${isRoot ? ' node--root' : ''}`}>
       <header className="nodeHead">
         <span className="badge">{LEVEL_LABEL[objective.level]}</span>
-        <h2 className="nodeName">{objective.name}</h2>
+        {hideName ? null : <h3 className="nodeName">{objective.name}</h3>}
       </header>
       {hideGoal ? null : <p className="nodeGoal">{objective.goal}</p>}
       <ul className="krs">
@@ -102,9 +105,23 @@ export default function App() {
         <p className="lede">上一级由下一级支撑。点开一条，看它往下怎么分。</p>
       </header>
 
-      {objectivesOf('company').map((objective) => (
-        <ObjectiveBlock key={objective.id} objective={objective} />
-      ))}
+      {allTenants().map((tenant) => {
+        const roots = rootsOf(tenant.id)
+        if (roots.length === 0) return null
+
+        return (
+          <section className="tenant" id={tenant.id} key={tenant.id}>
+            <h2 className="tenantName">{tenant.name}</h2>
+            {roots.map((root) => (
+              <ObjectiveBlock
+                key={root.id}
+                objective={root}
+                hideName={root.level === 'company'}
+              />
+            ))}
+          </section>
+        )
+      })}
 
       <footer className="colophon">
         文字取自执行档案正本，逐字不改写。关键结果之后的事项、任务与背景不进这里。

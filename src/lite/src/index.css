@@ -70,18 +70,34 @@ body {
   background: var(--accent-soft);
 }
 
-/* 公司级是一张卡；业务与职能缩进在上级的脊线里 */
+/* 租户：一个主体一棵树，页面上一个 section。租户名只在这里出现一次，公司级卡里不再重复 */
 
-.node--company {
-  margin-top: 2.25rem;
-  padding: 1.5rem 1.75rem 1rem;
+.tenant {
+  margin-top: 2.75rem;
+}
+
+.tenantName {
+  margin: 0 0 0.9rem;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* 树根是一张卡；下级缩进在上级的脊线里 */
+
+.node--root {
+  padding: 1.4rem 1.6rem 1rem;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 0.75rem;
   box-shadow: 0 1px 2px rgba(22, 24, 29, 0.04);
 }
 
-.node--business {
+.node--root + .node--root {
+  margin-top: 0.75rem;
+}
+
+.node--business:not(.node--root) {
   margin: 0.35rem 0 0.6rem;
   padding-left: 1.25rem;
   border-left: 2px solid var(--line-2);
@@ -106,8 +122,8 @@ body {
   font-weight: 650;
 }
 
-.node--company > .nodeHead .nodeName {
-  font-size: 22px;
+.node--root > .nodeHead .nodeName {
+  font-size: 20px;
 }
 
 .node--function > .nodeHead .nodeName {
@@ -288,24 +304,20 @@ body {
     font-size: 24px;
   }
 
-  .node--company {
+  .node--root {
     padding: 1.15rem 1.1rem 0.75rem;
   }
 
-  .node--company > .nodeHead {
+  .node--root > .nodeHead {
     flex-wrap: wrap;
     gap: 0.35rem;
-  }
-
-  .node--company > .nodeHead .nodeName {
-    font-size: 19px;
   }
 
   .node--company > .nodeGoal {
     font-size: 16px;
   }
 
-  .node--business {
+  .node--business:not(.node--root) {
     padding-left: 0.8rem;
   }
 

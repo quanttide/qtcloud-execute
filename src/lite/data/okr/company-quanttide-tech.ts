@@ -1,8 +1,10 @@
 import type { Objective } from '../../src/models/okr'
 
 // 正本：data/profile/quanttide-tech/index.md（公司级，由各业务汇总）
+// 公司级的 id 就是租户 id，页面上拿它接租户名
 const objective: Objective = {
   id: 'quanttide-tech',
+  tenant: 'quanttide-tech',
   level: 'company',
   rank: 1,
   name: '量潮科技',

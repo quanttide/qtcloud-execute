@@ -20,6 +20,8 @@ const SOURCES: Record<string, string> = {
   qtcloud: 'quanttide-tech/qtcloud/index.md',
   'qtclass-learn': 'quanttide-tech/qtclass/learn.md',
   'qtclass-product': 'quanttide-tech/qtclass/product.md',
+  'vibe-creating': 'quanttide-class/vibe-creating/index.md',
+  'production-internship': 'quanttide-class/production-internship/index.md',
 }
 
 /** 只比字：去掉 Markdown 修饰与句读，免得因标点写法不同误判 */
