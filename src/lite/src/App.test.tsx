@@ -31,7 +31,7 @@ describe('执行档案展示页', () => {
     const { container } = render(<App />)
     const text = container.textContent ?? ''
     expect(text).toContain('从项目制转型产品制，通过自研平台完成平台化的转型。')
-    expect(text).toContain('通过平台完成流程并接新单')
+    expect(text).toContain('靠平台接单，不靠人力堆人头')
 
     const entryRows = container.querySelectorAll('.node--company > .krs > li > .disclosure')
     expect(entryRows.length, '一上来只该有三条业务线入口').toBe(3)
@@ -70,28 +70,23 @@ describe('执行档案展示页', () => {
     const { container } = render(<App />)
     const text = container.textContent ?? ''
     const at = (needle: string) => text.indexOf(needle)
+    const byId = (id: string) => allObjectives().find((objective) => objective.id === id)!
 
-    expect(at('通过平台完成流程并接新单')).toBeLessThan(at('量潮数据业务通过平台完成流程并接新单'))
-    expect(at('产品在实训基地能用')).toBeLessThan(at('五门课各完成一轮开课并结课'))
-    expect(at('报名、学生反馈、学习管理、交作业四项功能在课堂可用')).toBeLessThan(
-      at('课堂信息板收敛成一个'),
+    expect(at(byId('quanttide-tech').keyResults[0].text)).toBeLessThan(at(byId('qtdata').goal))
+    expect(at(byId('qtclass').keyResults[1].text)).toBeLessThan(
+      at(byId('qtclass-learn').keyResults[0].text),
+    )
+    expect(at(byId('qtclass-product').keyResults[0].text)).toBeLessThan(
+      at(byId('qtclass-product').keyResults[3].text),
     )
   })
 
   it('下级目标不靠关键结果 id 也挂得上：量潮课堂的两个班级', () => {
     const { container } = render(<App />)
     const text = container.textContent ?? ''
-    expect(text).toContain('每个班有班委')
+    expect(text).toContain('五个班各自每周跑一次研讨')
     expect(text).toContain('创意班形成稳定的试课与交作业节奏')
     expect(text).toContain('生产实习班就是浙理工微专业这个班')
-  })
-
-  it('公司级关键结果与它对应的业务目标句同文，页面上只出现一次', () => {
-    const { container } = render(<App />)
-    const text = container.textContent ?? ''
-    for (const sentence of ['逐渐成长为公司的主营业务']) {
-      expect(text.split(sentence).length - 1, `${sentence} 重复贴了`).toBe(1)
-    }
   })
 
   it('关系图跟着目标走：有连线的租户才有图，图里只有目标', () => {

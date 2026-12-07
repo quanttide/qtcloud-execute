@@ -10,10 +10,8 @@ const objective: Objective = {
   parent: 'quanttide-tech',
   goal: '量潮数据业务通过平台完成流程并接新单。',
   keyResults: [
-    {
-      id: 'workshop',
-      text: '以这个数据处理订单为案例，建立一个结构冲刷量潮数据的工作流程，为量潮数据业务建立这个工作模式：创始人担任客户、公司担任平台维护方、实训基地担任执行方。',
-    },
+    { id: 'order', text: '一笔真实数据处理订单在平台上跑完' },
+    { id: 'model', text: '客户、平台、执行三方分工写进工作流程并跑过一遍' },
   ],
 }
 
