@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.1.0-alpha.1] - 2026-12-07
+
 ### Added
 
 - 初始化 lite 站点：三级 OKR（公司级 / 业务级 / 职能级）展示，契约 `src/models/okr.ts`，内容 `data/okr/` 一文件一对象
