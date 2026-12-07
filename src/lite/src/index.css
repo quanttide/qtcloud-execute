@@ -1,0 +1,144 @@
+:root {
+  --ink: #1f2328;
+  --ink-soft: #59636e;
+  --line: #d8dee4;
+  --bg: #f6f8fa;
+  --card: #ffffff;
+  --accent: #0969da;
+  --green: #1a7f37;
+  --amber: #9a6700;
+  font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+.page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+.masthead {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.masthead h1 {
+  font-size: 1.35rem;
+  margin: 0 0 0.5rem;
+}
+
+.lede {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.7;
+  font-size: 0.95rem;
+}
+
+.level {
+  margin-top: 2rem;
+}
+
+.levelHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.25rem;
+}
+
+.levelHead h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.levelTag {
+  font-size: 0.75rem;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+  font-weight: 500;
+}
+
+.levelNote {
+  margin: 0 0 0.75rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.cards {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.85rem 0.95rem;
+}
+
+.cardName {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.cardGoal {
+  margin: 0 0 0.6rem;
+  line-height: 1.7;
+  font-size: 0.92rem;
+}
+
+.krs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.kr {
+  display: grid;
+  grid-template-columns: minmax(2.2rem, max-content) 1fr;
+  gap: 0.5rem;
+  align-items: start;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.krId {
+  font-size: 0.7rem;
+  white-space: nowrap;
+  padding: 0.05rem 0.35rem;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  text-align: center;
+  padding: 0.05rem 0.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.krDerived {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+
+@media (min-width: 40rem) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,22 @@
+import type { Objective } from '../../src/models/okr'
+
+// 正本：data/profile/quanttide-tech/qtcloud/index.md
+const objective: Objective = {
+  id: 'qtcloud',
+  level: 'business',
+  rank: 3,
+  name: '量潮云',
+  goal: '逐渐成长为公司的主营业务。',
+  keyResults: [
+    {
+      id: 'media',
+      text: '把媒体云从原型变成生产可用上线，并获取第一个外部付费客户。',
+    },
+    {
+      id: 'execute',
+      text: '把执行云从原型变成生产可用上线，并获取第一个外部付费客户。',
+    },
+  ],
+}
+
+export default objective
