@@ -12,7 +12,7 @@
 | `site`     | `src/site/`       | `src/site/CHANGELOG.md`   | 0.1.0-alpha.3 |
 | `provider` | `src/provider/`   | `src/provider/CHANGELOG.md` | 0.1.0-alpha.2 |
 | `cli`      | `src/cli/`        | `src/cli/CHANGELOG.md`    | 0.1.0-alpha.1 |
-| `lite`     | `src/lite/`       | `src/lite/CHANGELOG.md`   | 未发版（[Unreleased]） |
+| `lite`     | `src/lite/`       | `src/lite/CHANGELOG.md`   | 0.1.0-alpha.2 |
 
 ## 发布约定
 
