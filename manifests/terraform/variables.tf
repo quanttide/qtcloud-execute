@@ -86,3 +86,18 @@ variable "fc_timeout" {
   type        = number
   default     = 60
 }
+
+# ============================================================
+# lite（执行档案展示站，.github/workflows/deploy-lite.yml）相关变量
+# ============================================================
+variable "lite_bucket_name" {
+  description = "lite 部署的 OSS 桶名（与 deploy-lite.yml 保持一致）"
+  type        = string
+  default     = "qtcloud-execute-lite"
+}
+
+variable "lite_cdn_domain" {
+  description = "lite CDN 加速域名"
+  type        = string
+  default     = "lite.execute.cloud.quanttide.com"
+}

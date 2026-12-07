@@ -8,6 +8,7 @@
 - `src/site/` — qtcloud-execute site（React+Vite 介绍页）
 - `src/provider/` — qtcloud-execute provider（Go 服务端，FC 3.0 部署）
 - `src/cli/` — qtcloud-execute CLI（Rust，纯服务端客户端，AI 辅助入口）
+- `src/lite/` — qtcloud-execute lite（React+Vite 静态站：执行档案三级 OKR 展示，CDN `lite.execute.cloud.quanttide.com`）
 - `.github/workflows/` — CI（`test-studio.yml`、`deploy-studio.yml`、`deploy-site.yml`、`deploy-provider.yml`、`release-cli.yml`）
 
 ## 分 scope 的 CHANGELOG
