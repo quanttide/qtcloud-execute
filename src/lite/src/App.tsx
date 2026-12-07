@@ -231,7 +231,7 @@ export default function App() {
   return (
     <main className="page">
       <header className="masthead">
-        <h1>量潮执行档案</h1>
+        <h1>量潮执行云Lite</h1>
         <p className="lede">上一级由下一级支撑。点开一条，看它往下怎么分。</p>
       </header>
 
