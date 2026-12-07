@@ -12,17 +12,14 @@ const objective: Objective = {
     {
       id: 'P1',
       text: '报名、学生反馈、学习管理、交作业四项功能在课堂可用',
-      derivesFrom: ['features'],
     },
     {
       id: 'P2',
       text: 'Lite 呈现课程对应的班级信息、Site 呈现各班级招新',
-      derivesFrom: ['base', 'university'],
     },
     {
       id: 'P3',
       text: '课堂信息板收敛成一个（课时组装成课程、任务组装成项目），原型用真实数据检验过',
-      derivesFrom: ['base'],
     },
   ],
 }

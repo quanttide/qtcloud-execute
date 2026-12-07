@@ -6,10 +6,11 @@ import tenants from '../../data/tenants'
  * 形状固定在这里，内容放 data/okr/ 下一文件一对象；页面只认形状，
  * 数据来源换掉（例如日后接 provider）时页面不动。
  *
- * 两条边都按 id 走，不用文本：
- * - `Objective.parent`：上级目标的 id；树根不填。
- * - `KeyResult.derivesFrom`：职能级细分自上级哪几条关键结果，填上级 KR 的 id。
- *   一条业务级关键结果常被拆到两条职能线上，所以是数组。
+ * 关系只在目标之间，一条边、按 id 走：`Objective.parent`（上级目标的 id；树根不填）。
+ *
+ * 关键结果不建边：它是目标的验收条目，没有「依赖另一条关键结果」这回事。正本里职能级
+ * 关键结果后面的「——业务级「…」的细分」是引注（说这条在响应上级哪条验收），不进数据，
+ * 也不画进关系图。
  *
  * 公司级到业务级的边还有一层 id 约定：公司级关键结果的 id 就是它对应业务目标的 id
  * （qtdata / qtclass / qtcloud），业务目标的 parent 指回公司级目标。这样公司级的
@@ -29,8 +30,8 @@ export type KeyResult = {
   /** 公司/业务级用 slug，职能级用 L1 / P1 这类站内编号 */
   id: string
   text: string
-  /** 职能级必填：细分自上级业务级哪几条关键结果 */
-  derivesFrom?: string[]
+  /** 正本里「——」后面的分解；分解已由下级的关键结果承载时不写，以免页面上重复 */
+  detail?: string
 }
 
 export type Objective = {
@@ -77,6 +78,17 @@ export function childrenOf(id: string): Objective[] {
 
 export function allTenants(): Tenant[] {
   return tenants
+}
+
+/** 顺 parent 链找到树根，读根上的租户 */
+export function tenantOf(objective: Objective): string | undefined {
+  let current = objective
+  while (current.parent) {
+    const parent = objectiveById(current.parent)
+    if (!parent) return undefined
+    current = parent
+  }
+  return current.tenant
 }
 
 /** 某租户的树根（没有上级的目标）。租户可以没有公司级目标，从业务级开始 */

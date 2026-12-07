@@ -22,6 +22,7 @@ const SOURCES: Record<string, string> = {
   'qtclass-product': 'quanttide-tech/qtclass/product.md',
   'vibe-creating': 'quanttide-class/vibe-creating/index.md',
   'production-internship': 'quanttide-class/production-internship/index.md',
+  'quanttide-class': 'quanttide-class/index.md',
 }
 
 /** 只比字：去掉 Markdown 修饰与句读，免得因标点写法不同误判 */
@@ -73,7 +74,12 @@ const available = existsSync(PROFILE_ROOT)
 
 describe.skipIf(!available)('内容与执行档案正本一致', () => {
   const page = () =>
-    allObjectives().flatMap((objective) => [objective.goal, ...objective.keyResults.map((k) => k.text)])
+    allObjectives().flatMap((objective) => [
+      objective.goal,
+      ...objective.keyResults.flatMap((keyResult) =>
+        keyResult.detail ? [keyResult.text, keyResult.detail] : [keyResult.text],
+      ),
+    ])
 
   it('每条目标与关键结果都能在自己那份正本里逐字找到', () => {
     for (const objective of allObjectives()) {

@@ -1,14 +1,14 @@
 import type { Objective } from '../../src/models/okr'
 
 // 正本：data/profile/quanttide-class/production-internship/index.md
-// 生产实习班与 AI 创意班同属量潮课堂租户，并列两棵树根
+// 生产实习班与 AI 创意班同属量潮课堂，是课堂目标下并列的两级
 const objective: Objective = {
   id: 'production-internship',
-  tenant: 'quanttide-class',
   level: 'business',
+  parent: 'quanttide-class',
   rank: 2,
   name: '生产实习班',
-  goal: '生产实习按四周一轮跑完，并标准化成量潮课堂上一门可复用的课：任务以验证为主。',
+  goal: '生产实习班就是浙理工微专业这个班：四周一轮跑完，结课后交得出学校要的章程与评分表，同时标准化成量潮课堂上一门可复用的课——任务以验证为主。',
   keyResults: [
     {
       id: 'weeks',
@@ -16,7 +16,7 @@ const objective: Objective = {
     },
     {
       id: 'charter',
-      text: '工作章程（怎么打分、怎么结课）与工作档案（评分表，结课后交学校）成稿。',
+      text: '工作章程（怎么打分、怎么结课）与工作档案（评分表，结课后交浙理工）成稿。',
     },
     {
       id: 'brain',

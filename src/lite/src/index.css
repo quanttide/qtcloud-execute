@@ -180,41 +180,66 @@ body {
 }
 
 .krId,
-.ref {
-  flex: none;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
-  line-height: 1.5;
-  padding: 0.05rem 0.4rem;
-  border: 1px solid var(--line);
-  border-radius: 0.25rem;
-  color: var(--ink-3);
-  background: var(--card);
-  font-variant-numeric: tabular-nums;
-}
 
-.krFrom {
-  margin: 0.3rem 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--ink-3);
-}
 
-.ref {
-  color: var(--accent);
-  border-color: #c7d2fe;
-  background: var(--accent-soft);
-}
 
 .split {
   margin: 1.1rem 0 0;
   font-size: 13px;
   letter-spacing: 0.1em;
   color: var(--ink-3);
+}
+
+/* 目标关系图：只有一条边（上级→下级），一列一级 */
+
+.graph {
+  margin: 0 0 0.35rem;
+}
+
+.graphBody {
+  overflow-x: auto;
+  padding: 0.25rem 0 0.75rem;
+}
+
+.graphHead {
+  font-size: 13px;
+  fill: var(--ink-3);
+  letter-spacing: 0.08em;
+}
+
+.graphNode {
+  fill: var(--card);
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+
+.graphNode--company {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.graphNode--function {
+  stroke: var(--line);
+}
+
+.graphName {
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.graphName--company {
+  fill: #fff;
+}
+
+.graphEdge {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+}
+
+.graphArrow {
+  fill: var(--line-2);
 }
 
 /* 收起/展开：用原生 details，无脚本；收起时先报这条线的规模 */
@@ -335,7 +360,14 @@ body {
     flex: 1 1 auto;
   }
 
-  .disclosure > summary > .krId {
+  .disclosure > summary > .krDetail {
+  margin: 0.35rem 0 0;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+
+.krId {
     order: 2;
   }
 

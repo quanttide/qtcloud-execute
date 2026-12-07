@@ -101,31 +101,24 @@ describe('执行档案契约：一个租户一棵树', () => {
     }
   })
 
-  it('公司级每条关键结果就是一条业务线的入口，id 与业务目标一致', () => {
+  it('公司级关键结果落到的业务目标，就是它的下级', () => {
     for (const company of objectivesOf('company')) {
       for (const keyResult of company.keyResults) {
         const line = objectiveById(keyResult.id)
-        expect(line, `公司级关键结果 ${keyResult.id} 找不到对应业务目标`).toBeTruthy()
-        expect(line!.level).toBe('business')
-        expect(line!.parent).toBe(company.id)
+        // 量潮课堂自己定的方向不是班级，没有对应业务目标，照挂成一行关键结果
+        if (!line) continue
+        expect(line.level).toBe('business')
+        expect(line.parent).toBe(company.id)
         expect(childrenOf(company.id).map((child) => child.id)).toContain(keyResult.id)
       }
     }
   })
 
-  it('职能级关键结果都标注细分自上级哪几条关键结果，且那几条确实存在', () => {
-    for (const objective of objectivesOf('function')) {
-      const parent = objectiveById(objective.parent!)
-      expect(parent, `${objective.name} 的上级不存在`).toBeTruthy()
-      const parentIds = parent!.keyResults.map((keyResult) => keyResult.id)
-
+  it('关键结果不建边：只有编号、正文，以及可选的分解', () => {
+    for (const objective of allObjectives()) {
       for (const keyResult of objective.keyResults) {
-        expect(
-          keyResult.derivesFrom?.length,
-          `${objective.name} ${keyResult.id} 没标细分自谁`,
-        ).toBeGreaterThan(0)
-        for (const id of keyResult.derivesFrom!) {
-          expect(parentIds, `${objective.name} ${keyResult.id} 细分自不存在的 ${id}`).toContain(id)
+        for (const key of Object.keys(keyResult)) {
+          expect(['id', 'text', 'detail']).toContain(key)
         }
       }
     }

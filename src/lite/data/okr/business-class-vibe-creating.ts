@@ -1,11 +1,11 @@
 import type { Objective } from '../../src/models/okr'
 
 // 正本：data/profile/quanttide-class/vibe-creating/index.md
-// AI 创意班是量潮课堂租户下的一棵树根：课堂自己的目标还没写，班级先各自定结果
+// AI 创意班是量潮课堂目标下的一级：课堂定方向，班级定结果
 const objective: Objective = {
   id: 'vibe-creating',
-  tenant: 'quanttide-class',
   level: 'business',
+  parent: 'quanttide-class',
   rank: 1,
   name: 'AI 创意班',
   goal: '创意班形成稳定的试课与交作业节奏，用一条完整的链条把班活跃起来。',
