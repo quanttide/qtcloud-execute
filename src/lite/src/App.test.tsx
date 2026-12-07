@@ -1,107 +1,85 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import App from './App'
-import { allObjectives, allTenants } from './models/okr'
+import { allObjectives, allTenants, childrenOf, rootsOf } from './models/okr'
+import type { Objective } from './models/okr'
+
+/** 前序遍历，跟页面上的顺序一致 */
+function treeOrder(roots: Objective[]): Objective[] {
+  return roots.flatMap((root) => [root, ...treeOrder(childrenOf(root.id))])
+}
 
 describe('执行档案展示页', () => {
-  it('每个租户一个标题，三级标签都在页面上', () => {
-    render(<App />)
+  it('每个租户一段：标题、一张图、一份注解', () => {
+    const { container } = render(<App />)
     for (const tenant of allTenants()) {
       expect(screen.getAllByText(tenant.name).length).toBeGreaterThan(0)
-    }
-    const badges: [RegExp, string][] = [
-      [/公司级/, '公司级 · 定方向'],
-      [/业务级/, '业务级 · 定结果'],
-      [/职能级/, '职能级 · 做细分'],
-    ]
-    for (const [pattern, full] of badges) {
-      expect(screen.getAllByText(pattern).length).toBeGreaterThan(0)
-      expect(screen.getAllByText(full).length).toBeGreaterThan(0)
+      const section = container.querySelector(`section#${tenant.id}`)
+      expect(section, `${tenant.name} 没有分段`).toBeTruthy()
+      expect(section!.querySelectorAll('svg[role="img"]').length).toBe(1)
+      expect(section!.querySelectorAll('.note').length).toBe(treeOrder(rootsOf(tenant.id)).length)
     }
   })
 
-  it('两个租户各占一段，量潮科技在前、量潮课堂在后', () => {
+  it('图是主角：图在注解之前，且默认展开（页面上没有折叠）', () => {
     const { container } = render(<App />)
-    const text = container.textContent ?? ''
-    expect(text.indexOf('量潮科技')).toBeLessThan(text.indexOf('量潮课堂'))
-    expect(container.querySelectorAll('section.tenant').length).toBe(allTenants().length)
+    expect(container.querySelectorAll('details').length, '不该再有折叠').toBe(0)
+
+    for (const tenant of allTenants()) {
+      const section = container.querySelector(`section#${tenant.id}`)!
+      const graph = section.querySelector('svg[role="img"]')!
+      const notes = section.querySelector('.notes')!
+      const order = graph.compareDocumentPosition(notes)
+      expect(order & Node.DOCUMENT_POSITION_FOLLOWING, '图该在注解之前').toBeTruthy()
+    }
   })
 
-  it('打开即见：公司目标加三条业务线入口，其余先收起', () => {
+  it('图上只有目标，没有关键结果', () => {
     const { container } = render(<App />)
-    const text = container.textContent ?? ''
-    expect(text).toContain('从项目制转型产品制，通过自研平台完成平台化的转型。')
-    expect(text).toContain('靠平台接单，不靠人力堆人头')
+    for (const tenant of allTenants()) {
+      const section = container.querySelector(`section#${tenant.id}`)!
+      const graph = section.querySelector('svg[role="img"]')!
+      expect(graph.querySelectorAll('rect').length).toBe(treeOrder(rootsOf(tenant.id)).length)
 
-    const entryRows = container.querySelectorAll('.node--company > .krs > li > .disclosure')
-    expect(entryRows.length, '一上来只该有三条业务线入口').toBe(3)
-    expect(container.querySelectorAll('details[open]').length, '默认不展开任何一级').toBe(0)
+      const graphText = graph.textContent ?? ''
+      for (const objective of treeOrder(rootsOf(tenant.id))) {
+        expect(graphText, `图上不该出现关键结果：${objective.name}`).not.toContain(
+          objective.keyResults[0].text,
+        )
+      }
+    }
   })
 
-  it('量潮课堂租户的班级目标也上来了', () => {
+  it('三级列头都在图上', () => {
     const { container } = render(<App />)
-    const text = container.textContent ?? ''
-    expect(text).toContain('创意班形成稳定的试课与交作业节奏')
-    expect(text).toContain('生产实习班就是浙理工微专业这个班')
+    const heads = Array.from(container.querySelectorAll('.colHead')).map((node) => node.textContent)
+    expect(heads).toContain('定方向')
+    expect(heads).toContain('定结果')
+    expect(heads).toContain('做细分')
   })
 
-  it('每一条目标与关键结果都在文档里，折叠的也算', () => {
+  it('注解逐条交代：每条目标句与关键结果都在页面上', () => {
     const { container } = render(<App />)
     const text = container.textContent ?? ''
-    const bare = (sentence: string) => sentence.replace(/[。\s]/g, '')
-
     for (const objective of allObjectives()) {
-      const parent = allObjectives().find((item) => item.id === objective.parent)
-      const sameAsParentKeyResult = (parent?.keyResults ?? []).some(
-        (keyResult) => bare(keyResult.text) === bare(objective.goal),
-      )
-
-      expect(
-        text.includes(objective.goal) || sameAsParentKeyResult,
-        `${objective.name} 的目标没渲染`,
-      ).toBe(true)
+      expect(text, `${objective.name} 的目标没渲染`).toContain(objective.goal)
       for (const keyResult of objective.keyResults) {
         expect(text, `${objective.name} ${keyResult.id} 没渲染`).toContain(keyResult.text)
       }
     }
   })
 
-  it('三级按上下咬合排：公司关键结果 → 业务目标 → 职能关键结果', () => {
+  it('注解按树的顺序排：上级在前、下级在后', () => {
     const { container } = render(<App />)
-    const text = container.textContent ?? ''
-    const at = (needle: string) => text.indexOf(needle)
-    const byId = (id: string) => allObjectives().find((objective) => objective.id === id)!
-
-    expect(at(byId('quanttide-tech').keyResults[0].text)).toBeLessThan(at(byId('qtdata').goal))
-    expect(at(byId('qtclass').keyResults[1].text)).toBeLessThan(
-      at(byId('qtclass-learn').keyResults[0].text),
-    )
-    expect(at(byId('qtclass-product').keyResults[0].text)).toBeLessThan(
-      at(byId('qtclass-product').keyResults[3].text),
+    const names = Array.from(container.querySelectorAll('.noteName')).map((node) => node.textContent)
+    expect(names).toEqual(
+      allTenants().flatMap((tenant) =>
+        treeOrder(rootsOf(tenant.id)).map((objective) => objective.name),
+      ),
     )
   })
 
-  it('下级目标不靠关键结果 id 也挂得上：量潮课堂的两个班级', () => {
-    const { container } = render(<App />)
-    const text = container.textContent ?? ''
-    expect(text).toContain('五个班各自每周跑一次研讨')
-    expect(text).toContain('创意班形成稳定的试课与交作业节奏')
-    expect(text).toContain('生产实习班就是浙理工微专业这个班')
-  })
-
-  it('关系图跟着目标走：有连线的租户才有图，图里只有目标', () => {
-    const { container } = render(<App />)
-    const graphs = container.querySelectorAll('details.graph')
-    expect(graphs.length, '两个租户都有上下级，两张图').toBe(2)
-    const first = graphs[0]
-    expect(first.textContent ?? '').toContain('个目标')
-    expect(first.querySelectorAll('rect').length).toBeGreaterThan(1)
-    // 量潮科技这棵：1 个公司级 + 3 个业务级 + 2 个职能级，五条连线
-    expect(first.querySelectorAll('rect').length, '图上只有目标，没有关键结果').toBe(6)
-    expect(first.querySelectorAll('path.graphEdge').length).toBe(5)
-  })
-
-  it('只读：零按钮、零链接，展开靠原生 details', () => {
+  it('只读：零按钮、零链接', () => {
     const { container } = render(<App />)
     expect(container.querySelectorAll('button').length).toBe(0)
     expect(container.querySelectorAll('a').length).toBe(0)

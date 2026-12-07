@@ -1,140 +1,82 @@
-import { allObjectives, allTenants, childrenOf, objectiveById, rootsOf, tenantOf } from './models/okr'
-import type { KeyResult, Level, Objective, Tenant } from './models/okr'
+import { allTenants, childrenOf, rootsOf } from './models/okr'
+import type { Level, Objective, Tenant } from './models/okr'
 
-/** 级标自带这级的分工，页头就不必再讲一遍 */
+/** 三级在这页上就是三列：定方向、定结果、做细分 */
+const COLUMNS: Level[] = ['company', 'business', 'function']
+
+const COLUMN_LABEL: Record<Level, string> = {
+  company: '定方向',
+  business: '定结果',
+  function: '做细分',
+}
+
 const LEVEL_LABEL: Record<Level, string> = {
-  company: '公司级 · 定方向',
-  business: '业务级 · 定结果',
-  function: '职能级 · 做细分',
+  company: '公司级',
+  business: '业务级',
+  function: '职能级',
 }
 
-const COLUMN_ORDER: Level[] = ['company', 'business', 'function']
+/** 边上的名字按「下级是哪一级」给：接业务级是上下对齐，接职能级是意义细分 */
+const EDGE_LABEL: Record<Level, string> = {
+  company: '',
+  business: '对齐',
+  function: '细分',
+}
 
-const GRAPH = { nodeW: 176, nodeH: 44, colGap: 64, rowGap: 16, headH: 30 }
+/* 构图参数：公司级最大、业务级中等、职能级最小，尺寸本身在讲层级 */
+const BOX: Record<Level, { w: number; h: number }> = {
+  company: { w: 216, h: 72 },
+  business: { w: 188, h: 58 },
+  function: { w: 172, h: 50 },
+}
+const COL_GAP = 96
+const ROW_GAP = 24
+const HEAD = 40
+const PAD = 12
 
-/** 只比字，不比句号与空白：公司级关键结果与它对应业务目标的目标句本来就是同一句话 */
-const bare = (text: string) => text.replace(/[。\s]/g, '')
+/** 前序遍历：根在前，同级按 rank */
+function treeOrder(roots: Objective[]): Objective[] {
+  return roots.flatMap((root) => [root, ...treeOrder(childrenOf(root.id))])
+}
 
-/** 收起状态下先报规模：这条业务线下面有几条关键结果、几个职能 */
 function scaleOf(objective: Objective): string {
-  const functions = childrenOf(objective.id).length
-  const keyResults = `${objective.keyResults.length} 条关键结果`
-  return functions > 0 ? `${keyResults} · ${functions} 个职能` : keyResults
-}
-
-function KeyResultRow({ keyResult }: { keyResult: KeyResult }) {
-  return (
-    <li className="kr">
-      <p className="krLine">
-        <span className="krText">{keyResult.text}</span>
-        <span className="krId">{keyResult.id}</span>
-      </p>
-      {keyResult.detail ? <p className="krDetail">{keyResult.detail}</p> : null}
-    </li>
-  )
+  return `${objective.keyResults.length} 条关键结果`
 }
 
 /**
- * 公司级的一条关键结果就是一条业务线的入口：收起时只报这条线的规模，
- * 点开才铺开这条业务的目标、关键结果与它细分到的职能。没有对应业务目标的那几条
- * （比如量潮课堂自己定的方向）就只是一行关键结果，不套折叠。
+ * 目标关系图是这页的主角，不是配图：它在每个租户段的第一屏，默认展开、不折叠。
+ * 图上只有目标（名字 + 几条关键结果），关键结果本身留给下面的注解。
  */
-function CompanyKeyResult({ keyResult }: { keyResult: KeyResult }) {
-  const line = objectiveById(keyResult.id)
+function Graph({ tenant }: { tenant: Tenant }) {
+  const nodes = treeOrder(rootsOf(tenant.id))
+  const levels = COLUMNS.filter((level) => nodes.some((node) => node.level === level))
 
-  if (!line) {
-    return (
-      <li className="kr">
-        <p className="krLine">
-          <span className="krText">{keyResult.text}</span>
-          <span className="krId">{keyResult.id}</span>
-        </p>
-        {keyResult.detail ? <p className="krDetail">{keyResult.detail}</p> : null}
-      </li>
-    )
-  }
-
-  return (
-    <li>
-      <details className="disclosure">
-        <summary>
-          <span className="krText">{keyResult.text}</span>
-          <span className="krMeta">{scaleOf(line)}</span>
-          <span className="krId">{keyResult.id}</span>
-        </summary>
-        {keyResult.detail ? <p className="krDetail">{keyResult.detail}</p> : null}
-        <ObjectiveBlock objective={line} hideGoal={bare(line.goal) === bare(keyResult.text)} />
-      </details>
-    </li>
+  // 每列的 x：前缀列宽累加；每列的 y：相对最高的那列垂直居中
+  const columnWidth = levels.map((level) =>
+    Math.max(...nodes.filter((node) => node.level === level).map((node) => BOX[node.level].w)),
   )
-}
-
-function ObjectiveBlock({
-  objective,
-  hideGoal = false,
-  hideName = false,
-}: {
-  objective: Objective
-  hideGoal?: boolean
-  hideName?: boolean
-}) {
-  const isRoot = objective.parent === undefined
-  const children = childrenOf(objective.id)
-  const functionLines = objective.level === 'business' ? children : []
-  // 下级目标未必都写在上级的关键结果里（量潮课堂自己定的方向不是班级），剩下那些照挂着
-  const looseLines =
-    objective.level === 'company'
-      ? children.filter((child) => !objective.keyResults.some((kr) => kr.id === child.id))
-      : []
-
-  return (
-    <article className={`node node--${objective.level}${isRoot ? ' node--root' : ''}`}>
-      <header className="nodeHead">
-        <span className="badge">{LEVEL_LABEL[objective.level]}</span>
-        {hideName ? null : <h3 className="nodeName">{objective.name}</h3>}
-      </header>
-      {hideGoal ? null : <p className="nodeGoal">{objective.goal}</p>}
-      <ul className="krs">
-        {objective.keyResults.map((keyResult) =>
-          objective.level === 'company' ? (
-            <CompanyKeyResult key={keyResult.id} keyResult={keyResult} />
-          ) : (
-            <KeyResultRow key={keyResult.id} keyResult={keyResult} />
-          ),
-        )}
-      </ul>
-      {functionLines.length > 0 ? <p className="split">细分到职能</p> : null}
-      {functionLines.map((child) => (
-        <ObjectiveBlock key={child.id} objective={child} />
-      ))}
-      {looseLines.map((child) => (
-        <ObjectiveBlock key={child.id} objective={child} />
-      ))}
-    </article>
+  const columnX = levels.map((_, index) =>
+    PAD + columnWidth.slice(0, index).reduce((sum, width) => sum + width + COL_GAP, 0),
   )
-}
 
-/**
- * 目标关系图：关系只有一条边（parent），所以按级分列、线从上级连到下级。
- * 关键结果不出现在图上；只有一根独苗、没有连线的租户不出图。
- */
-function TenantGraph({ tenant }: { tenant: Tenant }) {
-  const nodes = allObjectives().filter((objective) => tenantOf(objective) === tenant.id)
-  const columns = COLUMN_ORDER.filter((level) => nodes.some((node) => node.level === level))
-
-  const placed = columns.flatMap((level, column) =>
-    nodes
-      .filter((node) => node.level === level)
-      .sort((a, b) => {
-        const rankOf = (item: Objective) => (item.parent ? (objectiveById(item.parent)?.rank ?? 0) : 0)
-        return rankOf(a) === rankOf(b) ? a.rank - b.rank : rankOf(a) - rankOf(b)
-      })
-      .map((objective, row) => ({
-        objective,
-        x: column * (GRAPH.nodeW + GRAPH.colGap),
-        y: GRAPH.headH + row * (GRAPH.nodeH + GRAPH.rowGap),
-      })),
+  const perColumn = levels.map((level) => nodes.filter((node) => node.level === level))
+  const columnHeight = perColumn.map(
+    (items) =>
+      items.length * Math.max(...items.map((node) => BOX[node.level].h)) +
+      (items.length - 1) * ROW_GAP,
   )
+  const tallest = Math.max(...columnHeight)
+
+  const placed = perColumn.flatMap((items, index) => {
+    const offsetY = HEAD + (tallest - columnHeight[index]) / 2
+    let y = offsetY
+    return items.map((objective) => {
+      const box = BOX[objective.level]
+      const item = { objective, x: columnX[index] + (columnWidth[index] - box.w) / 2, y }
+      y += Math.max(...items.map((node) => BOX[node.level].h)) + ROW_GAP
+      return item
+    })
+  })
 
   const at = new Map(placed.map((item) => [item.objective.id, item]))
   const edges = placed.flatMap((child) => {
@@ -142,88 +84,105 @@ function TenantGraph({ tenant }: { tenant: Tenant }) {
     return parent ? [{ from: parent, to: child }] : []
   })
 
-  if (edges.length === 0) return null
-
-  const width = columns.length * GRAPH.nodeW + (columns.length - 1) * GRAPH.colGap
-  const tallest = Math.max(...columns.map((level) => nodes.filter((n) => n.level === level).length))
-  const height = GRAPH.headH + tallest * (GRAPH.nodeH + GRAPH.rowGap) - GRAPH.rowGap
+  const width = columnX[columnX.length - 1] + columnWidth[columnWidth.length - 1] + PAD
+  const height = HEAD + tallest + PAD
   const markerId = `arrow-${tenant.id}`
 
   return (
-    <details className="disclosure graph">
-      <summary>
-        <span className="krText">看目标关系</span>
-        <span className="krMeta">
-          {nodes.length} 个目标 · {edges.length} 条连线
-        </span>
-      </summary>
-      <div className="graphBody">
-        <svg
-          width={width}
-          height={height}
-          viewBox={`0 0 ${width} ${height}`}
-          role="img"
-          aria-label={`${tenant.name}的目标关系：按级分三列，线从上级连到下级`}
-        >
-          <defs>
-            <marker
-              id={markerId}
-              viewBox="0 0 10 10"
-              refX="9"
-              refY="5"
-              markerWidth="5"
-              markerHeight="5"
-              orient="auto-start-reverse"
-            >
-              <path className="graphArrow" d="M 0 0 L 10 5 L 0 10 z" />
-            </marker>
-          </defs>
-          {columns.map((level, column) => (
-            <text
-              className="graphHead"
-              key={level}
-              x={column * (GRAPH.nodeW + GRAPH.colGap)}
-              y={18}
-            >
-              {LEVEL_LABEL[level].split(' · ')[1]}
-            </text>
-          ))}
-          {edges.map(({ from, to }) => {
-            const y1 = from.y + GRAPH.nodeH / 2
-            const y2 = to.y + GRAPH.nodeH / 2
-            const midX = (from.x + GRAPH.nodeW + to.x) / 2
-            return (
+    <figure className="canvas">
+      <div className="canvasScroll">
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={`${tenant.name}的目标关系：三列按级排开，实线由上级指向下级`}
+      >
+        <defs>
+          <marker
+            id={markerId}
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto-start-reverse"
+          >
+            <path className="edgeHead" d="M 0 0 L 10 5 L 0 10 z" />
+          </marker>
+        </defs>
+
+        {levels.map((level, index) => (
+          <text className="colHead" key={level} x={columnX[index]} y={22}>
+            {COLUMN_LABEL[level]}
+          </text>
+        ))}
+
+        {edges.map(({ from, to }) => {
+          const y1 = from.y + BOX[from.objective.level].h / 2
+          const y2 = to.y + BOX[to.objective.level].h / 2
+          const x1 = from.x + BOX[from.objective.level].w
+          const midX = (x1 + to.x) / 2
+          return (
+            <g key={`${from.objective.id}-${to.objective.id}`}>
               <path
-                className="graphEdge"
-                key={`${from.objective.id}-${to.objective.id}`}
+                className="edge"
                 markerEnd={`url(#${markerId})`}
-                d={`M ${from.x + GRAPH.nodeW} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${to.x - 2} ${y2}`}
+                d={`M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${to.x - 3} ${y2}`}
               />
-            )
-          })}
-          {placed.map(({ objective, x, y }) => (
-            <g key={objective.id}>
-              <rect
-                className={`graphNode graphNode--${objective.level}`}
-                x={x}
-                y={y}
-                width={GRAPH.nodeW}
-                height={GRAPH.nodeH}
-                rx={8}
-              />
-              <text
-                className={`graphName graphName--${objective.level}`}
-                x={x + GRAPH.nodeW / 2}
-                y={y + GRAPH.nodeH / 2 + 5}
-                textAnchor="middle"
-              >
-                {objective.name}
+              <text className="edgeLabel" x={midX} y={(y1 + y2) / 2 - 8} textAnchor="middle">
+                {EDGE_LABEL[to.objective.level]}
               </text>
             </g>
-          ))}
-        </svg>
+          )
+        })}
+
+        {placed.map(({ objective, x, y }) => {
+          const box = BOX[objective.level]
+          return (
+            <g key={objective.id}>
+              <rect className={`node node--${objective.level}`} x={x} y={y} width={box.w} height={box.h} rx={12} />
+              <text className={`nodeName nodeName--${objective.level}`} x={x + box.w / 2} y={y + box.h / 2 - 2} textAnchor="middle">
+                {objective.name}
+              </text>
+              <text className={`nodeMeta nodeMeta--${objective.level}`} x={x + box.w / 2} y={y + box.h / 2 + 19} textAnchor="middle">
+                {scaleOf(objective)}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
       </div>
-    </details>
+      <figcaption>
+        实线是上下级，从上级指向下级；同一列是同一级。上层的关键结果由下层承接。
+        <span className="scrollHint">窄屏上左右滑动看图。</span>
+      </figcaption>
+    </figure>
+  )
+}
+
+/** 注解：图讲结构，这里逐条交代目标与关键结果 */
+function Notes({ tenant }: { tenant: Tenant }) {
+  return (
+    <div className="notes">
+      {treeOrder(rootsOf(tenant.id)).map((objective) => (
+        <article className="note" key={objective.id}>
+          <header className="noteHead">
+            <h3 className="noteName">{objective.name}</h3>
+            <span className="noteLevel">
+              {LEVEL_LABEL[objective.level]} · {COLUMN_LABEL[objective.level]}
+            </span>
+          </header>
+          <p className="noteGoal">{objective.goal}</p>
+          <ul className="noteKrs">
+            {objective.keyResults.map((keyResult) => (
+              <li key={keyResult.id}>
+                <span className="krText">{keyResult.text}</span>
+                <span className="krId">{keyResult.id}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
   )
 }
 
@@ -232,20 +191,18 @@ export default function App() {
     <main className="page">
       <header className="masthead">
         <h1>量潮执行云Lite</h1>
-        <p className="lede">上一级由下一级支撑。点开一条，看它往下怎么分。</p>
+        <p className="lede">
+          公司定方向，业务定结果，职能把业务结果在各自职能上重写一遍。
+        </p>
       </header>
 
       {allTenants().map((tenant) => {
-        const roots = rootsOf(tenant.id)
-        if (roots.length === 0) return null
-
+        if (rootsOf(tenant.id).length === 0) return null
         return (
           <section className="tenant" id={tenant.id} key={tenant.id}>
             <h2 className="tenantName">{tenant.name}</h2>
-            <TenantGraph tenant={tenant} />
-            {roots.map((root) => (
-              <ObjectiveBlock key={root.id} objective={root} hideName={root.level === 'company'} />
-            ))}
+            <Graph tenant={tenant} />
+            <Notes tenant={tenant} />
           </section>
         )
       })}
