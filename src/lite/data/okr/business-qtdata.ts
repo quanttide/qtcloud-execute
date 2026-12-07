@@ -1,11 +1,13 @@
 import type { Objective } from '../../src/models/okr'
 
 // 正本：data/profile/quanttide-tech/qtdata/index.md
+// 公司级关键结果 qtdata 就是这条业务线的入口
 const objective: Objective = {
   id: 'qtdata',
   level: 'business',
   rank: 1,
   name: '量潮数据',
+  parent: 'quanttide-tech',
   goal: '量潮数据业务通过平台完成流程并接新单。',
   keyResults: [
     {

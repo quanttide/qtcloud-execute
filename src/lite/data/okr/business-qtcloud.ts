@@ -6,6 +6,7 @@ const objective: Objective = {
   level: 'business',
   rank: 3,
   name: '量潮云',
+  parent: 'quanttide-tech',
   goal: '逐渐成长为公司的主营业务。',
   keyResults: [
     {

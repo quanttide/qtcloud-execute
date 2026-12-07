@@ -6,6 +6,7 @@ const objective: Objective = {
   level: 'business',
   rank: 2,
   name: '量潮课堂',
+  parent: 'quanttide-tech',
   goal: '量潮课堂实现人才培养体系的收支平衡。',
   keyResults: [
     { id: 'base', text: '产品在实训基地能用' },

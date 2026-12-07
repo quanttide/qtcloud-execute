@@ -1,15 +1,18 @@
 :root {
-  --ink: #1f2328;
-  --ink-soft: #59636e;
-  --line: #d8dee4;
-  --bg: #f6f8fa;
+  --ink: #16181d;
+  --ink-2: #4d545e;
+  --ink-3: #6a7078;
+  --line: #e7e4df;
+  --line-2: #cfcac2;
+  --paper: #faf9f7;
   --card: #ffffff;
-  --accent: #0969da;
-  --green: #1a7f37;
-  --amber: #9a6700;
-  font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --accent: #1e40af;
+  --accent-soft: #eff3ff;
+  font-family: system-ui, -apple-system, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei',
+    sans-serif;
   color: var(--ink);
-  background: var(--bg);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
 }
 
 * {
@@ -18,127 +21,272 @@
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--paper);
 }
 
 .page {
-  max-width: 44rem;
+  max-width: 54rem;
   margin: 0 auto;
-  padding: 1.25rem 1rem 3rem;
+  padding: 3.5rem 1.5rem 6rem;
 }
 
-.masthead {
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--line);
+/* 页头：先回答「这一页是什么、三级怎么咬合」 */
+
+.eyebrow {
+  margin: 0 0 0.6rem;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--accent);
 }
 
 .masthead h1 {
-  font-size: 1.35rem;
-  margin: 0 0 0.5rem;
+  margin: 0 0 1rem;
+  font-size: 30px;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
 }
 
 .lede {
   margin: 0;
-  color: var(--ink-soft);
+  max-width: 40rem;
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+
+.legend {
+  margin: 1.5rem 0 0;
+  padding: 1rem 0 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 0.4rem;
+  font-size: 14px;
   line-height: 1.7;
-  font-size: 0.95rem;
+  color: var(--ink-2);
 }
 
-.level {
-  margin-top: 2rem;
-}
-
-.levelHead {
+.legendItem {
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
-  margin: 0 0 0.25rem;
 }
 
-.levelHead h2 {
-  font-size: 1.05rem;
-  margin: 0;
+.legend .badge {
+  flex: none;
 }
 
-.levelTag {
-  font-size: 0.75rem;
+.tally {
+  margin: 1.25rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  font-size: 14px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 级标：三级只靠这一个色块加缩进区分，不用彩虹色 */
+
+.badge {
+  flex: none;
+  padding: 0.1rem 0.45rem;
+  font-size: 13px;
+  line-height: 1.5;
+  border: 1px solid var(--line-2);
+  border-radius: 0.25rem;
+  color: var(--ink-2);
+  background: var(--card);
+}
+
+.node--company > .nodeHead .badge {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.node--business > .nodeHead .badge {
   color: var(--accent);
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  padding: 0.05rem 0.5rem;
-  font-weight: 500;
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
-.levelNote {
-  margin: 0 0 0.75rem;
-  color: var(--ink-soft);
-  font-size: 0.82rem;
-  line-height: 1.6;
+/* 目标：公司级是一张卡，业务与职能两级缩进在上级的关键结果里面 */
+
+.node--company {
+  margin-top: 2.5rem;
+  padding: 1.6rem 1.75rem 1.75rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(22, 24, 29, 0.04);
 }
 
-.cards {
+.node--business {
+  margin-top: 0.9rem;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--line-2);
+}
+
+.node--function {
+  margin-top: 1.1rem;
+  padding-left: 1.1rem;
+  border-left: 1px solid var(--line);
+}
+
+.nodeHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.nodeName {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 650;
+}
+
+.node--company > .nodeHead .nodeName {
+  font-size: 22px;
+}
+
+.node--function > .nodeHead .nodeName {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.nodeGoal {
+  margin: 0.35rem 0 0;
+  font-size: 15.5px;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+
+.node--company > .nodeGoal {
+  margin-top: 0.5rem;
+  font-size: 17px;
+  line-height: 1.85;
+  color: var(--ink);
+}
+
+.node--function > .nodeGoal {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+/* 关键结果：正文左齐，编号退到右边缘当对齐锚点，不进阅读路径 */
+
+.krs {
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
   display: grid;
   gap: 0.75rem;
 }
 
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 0.6rem;
-  padding: 0.85rem 0.95rem;
+.node--company > .krs {
+  gap: 1.4rem;
 }
 
-.cardName {
-  margin: 0 0 0.4rem;
-  font-size: 0.95rem;
+.krLine {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0;
+}
+
+.krText {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.kr--company > .krLine > .krText {
+  font-size: 16px;
   font-weight: 600;
 }
 
-.cardGoal {
-  margin: 0 0 0.6rem;
-  line-height: 1.7;
-  font-size: 0.92rem;
-}
-
-.krs {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.45rem;
-}
-
-.kr {
-  display: grid;
-  grid-template-columns: minmax(2.2rem, max-content) 1fr;
-  gap: 0.5rem;
-  align-items: start;
-  font-size: 0.9rem;
-  line-height: 1.65;
-  color: var(--ink);
-}
-
-.krId {
-  font-size: 0.7rem;
-  white-space: nowrap;
-  padding: 0.05rem 0.35rem;
-  color: var(--ink-soft);
+.krId,
+.ref {
+  flex: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 0.05rem 0.4rem;
   border: 1px solid var(--line);
-  border-radius: 0.3rem;
-  text-align: center;
-  padding: 0.05rem 0.15rem;
+  border-radius: 0.25rem;
+  color: var(--ink-3);
+  background: var(--card);
   font-variant-numeric: tabular-nums;
 }
 
-.krDerived {
-  display: block;
-  margin-top: 0.15rem;
-  color: var(--ink-soft);
-  font-size: 0.78rem;
+.krFrom {
+  margin: 0.3rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-3);
 }
 
-@media (min-width: 40rem) {
-  .cards {
-    grid-template-columns: 1fr;
+.ref {
+  color: var(--accent);
+  border-color: #c7d2fe;
+  background: var(--accent-soft);
+}
+
+.split {
+  margin: 1.1rem 0 0;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+}
+
+.colophon {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+@media (max-width: 40rem) {
+  .page {
+    padding: 2rem 1.1rem 4rem;
+  }
+
+  .masthead h1 {
+    font-size: 24px;
+  }
+
+  .node--company {
+    padding: 1.15rem 1.1rem 1.3rem;
+  }
+
+  .node--company > .nodeHead .nodeName {
+    font-size: 19px;
+  }
+
+  .node--company > .nodeGoal {
+    font-size: 16px;
+  }
+
+  .node--business {
+    padding-left: 0.8rem;
+  }
+
+  .node--function {
+    padding-left: 0.7rem;
+  }
+
+  .kr--company > .krs,
+  .krs {
+    gap: 0.65rem;
   }
 }
