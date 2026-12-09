@@ -4,11 +4,6 @@
 
 ## [Unreleased]
 
-### Added
-
-- 新增「系统构成 · 量潮课堂」一节：分层构图（访问面 / 数据面 / 支撑）画四个端位、网关、数据面、OSS 内容与报名字典、身份与教程仓，图下按「谁调谁」逐条给调用关系，再逐件交代职责、输入与部署触发
-- 事实取自 qtclass 仓的端位 README、deploy workflow 与 Terraform（FC / OSS），并加守卫测试：域名须在 workflow 里逐字命中、接口路径与桶名须在 provider README 里命中
-
 ### Fixed
 
 - `deploy-lite.yml` 里 `index.html` 的 `--meta=Cache-Control:no-cache` 写法不被 ossutil 接受，改成 `--meta "Cache-Control:no-cache"`
