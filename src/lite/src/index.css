@@ -274,3 +274,67 @@ body {
     color: var(--accent);
   }
 }
+
+/* 系统构成图：三层各用一个描边色，与目标图的实心公司级区分开 */
+.node--access {
+  fill: var(--card);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.node--data {
+  fill: var(--card);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.node--support {
+  fill: var(--card);
+  stroke: var(--line-2);
+  stroke-dasharray: 4 3;
+}
+
+.nodeName--system {
+  font-size: 15px;
+}
+
+/* 系统构成的注解：与 OKR 注解分开一套类名，互不干扰 */
+.notes {
+  row-gap: 12px;
+}
+
+.sysNote {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.sysNoteHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sysNoteName {
+  margin: 0;
+  font-size: 15px;
+}
+
+.sysNoteList {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.sysNoteScope {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}
