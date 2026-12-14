@@ -122,7 +122,15 @@ jobs:
 
       - name: Terraform Plan
         working-directory: manifests/terraform
-        run: terraform plan -input=false -no-color -out=tfplan
+        # 只动 provider 相关资源：lite / studio 的桶与 CDN 不归本流程管，
+        # 全量 plan 会撞上早已存在但不在 state 里的桶（qtcloud-execute-lite）。
+        run: |
+          terraform plan -input=false -no-color -out=tfplan \
+            -target=alicloud_ram_role.fc \
+            -target=alicloud_ram_role_policy_attachment.fc_vpc \
+            -target=alicloud_oss_bucket.data \
+            -target=alicloud_fcv3_function.this \
+            -target=alicloud_fcv3_trigger.http
 
       - name: Terraform Apply
         working-directory: manifests/terraform
