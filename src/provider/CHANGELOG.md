@@ -2,7 +2,11 @@
 
 本文件仅记录 **provider（量潮任务执行服务端，Go + FC 3.0）** 的版本变更。studio / cli 各自维护自己的 CHANGELOG。
 
-## [未发布]
+## [0.1.0-alpha.5] - 2026-12-14
+
+### 变更
+
+- 健康检查路径统一为 `GET /healthz`（原 `/health`）。
 
 ### Changed
 
