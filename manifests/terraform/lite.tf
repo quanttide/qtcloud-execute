@@ -16,9 +16,9 @@
 #     （与 course-lite / data-cloud-lite 同款）。
 #   - 前置：quanttide.com 已完成 ICP 备案。
 #   - 状态：2026-12-07 首次上线时 terraform provider 从 GitHub 下载被限流（44 KB/s），
-#     本清单的资源由 aliyun CLI / ossutil 按同一配置手工创建并生效；待 provider 可装后
-#     执行 terraform import 收敛 state（四资源：bucket / public_access_block / cdn_domain / alidns_record，
-#     cdn_domain_config.lite_https_force 亦同理）。
+#     本清单的资源由 aliyun CLI / ossutil 按同一配置手工创建并生效；
+#     2026-12-28 已执行 terraform import 收敛 state（bucket / public_access_block /
+#     cdn_domain / cdn_domain_config / alidns_record 五个资源）。
 # ============================================================
 
 resource "alicloud_oss_bucket" "lite" {
@@ -47,7 +47,7 @@ resource "alicloud_oss_bucket_public_access_block" "lite" {
 resource "alicloud_cdn_domain_new" "lite" {
   domain_name = var.lite_cdn_domain
   cdn_type    = "web"
-  scope       = "global"
+  scope       = "domestic"
 
   sources {
     type     = "oss"

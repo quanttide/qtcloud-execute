@@ -14,7 +14,7 @@
 - **lite OSS 桶** `qtcloud-execute-lite`：`src/lite` 构建产物部署目标（`deploy-lite.yml` 上传路径）
 - **lite CDN 域名** `lite.execute.cloud.quanttide.com`：回源上述桶，CNAME `*.w.kunlunaq.com`
 - **证书**：三层子域，`*.cloud.quanttide.com` 通配不覆盖；acme.sh 单域名证书，续期绑定脚本 `~/.acme.sh/deploy-cdn-cert-execute-cloud-lite.sh`
-- **状态**：2026-12-07 首次上线由 CLI 手工创建（provider 下载被限流），state 待 `terraform import` 收敛
+- **状态**：2026-12-07 首次上线由 CLI 手工创建（provider 下载被限流），2026-12-28 已执行 `terraform import` 收敛 state
 
 ## 二、provider（FC 3.0 容器，任务 API）
 
