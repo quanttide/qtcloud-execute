@@ -8,10 +8,10 @@
 
 | scope      | 目录              | CHANGELOG                | 最近版本 |
 |------------|-------------------|--------------------------|----------|
-| `studio`   | `src/studio/`     | `src/studio/CHANGELOG.md` | 0.1.0-beta.4 |
+| `studio`   | `src/studio/`     | `src/studio/CHANGELOG.md` | 0.1.0 |
 | `site`     | `src/site/`       | `src/site/CHANGELOG.md`   | 0.1.0-alpha.3 |
-| `provider` | `src/provider/`   | `src/provider/CHANGELOG.md` | 0.1.0-alpha.2 |
-| `cli`      | `src/cli/`        | `src/cli/CHANGELOG.md`    | 0.1.0-alpha.1 |
+| `provider` | `src/provider/`   | `src/provider/CHANGELOG.md` | 0.2.0-alpha.1 |
+| `cli`      | `src/cli/`        | `src/cli/CHANGELOG.md`    | 0.1.0 |
 | `lite`     | `src/lite/`       | `src/lite/CHANGELOG.md`   | 0.1.0-alpha.4 |
 
 ## 发布约定
