@@ -49,10 +49,9 @@ cd /home/iguo/repos/quanttide/domains/quanttide-execute/apps/qtcloud-execute
 
 - 更新 `src/studio/pubspec.yaml` 的 `version:` 为 `X.Y.Z`（不含 v）
 - 更新 `src/studio/CHANGELOG.md`：新增 `## [X.Y.Z] - YYYY-MM-DD` 条目
-- 更新 `ROADMAP.md`（如涉及方向/范围变化）
 - 提交三段式 commit：
   - `feat(studio): ...`（代码 + 测试）
-  - `docs: 版本 X.Y.Z——... 发布条目`（CHANGELOG/ROADMAP）
+  - `docs: 版本 X.Y.Z——... 发布条目`（CHANGELOG）
   - `chore: bump studio version to X.Y.Z`（pubspec.yaml）
 - git 工作区干净（qtcloud-devops 预检查要求）
 - 根 `CHANGELOG.md` 为索引，无需改动
