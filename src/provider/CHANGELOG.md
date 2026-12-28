@@ -2,15 +2,26 @@
 
 本文件仅记录 **provider（量潮任务执行服务端，Go + FC 3.0）** 的版本变更。studio / cli 各自维护自己的 CHANGELOG。
 
-## [0.1.0-alpha.5] - 2026-12-14
-
-### 变更
-
-- 健康检查路径统一为 `GET /healthz`（原 `/health`）。
+## [0.2.0-alpha.1] - 2026-12-28
 
 ### Changed
 
 - 健康检查端点 `/health` → `/healthz`（源码与 API 文档同步）
+
+### Breaking
+
+- API 路由去除 `/api` 前缀（cli / studio 仓储路径已同步迁移）：
+  - `GET /api/lists` → `GET /lists`
+  - `GET /api/lists/{id}/tasks` → `GET /lists/{id}/tasks`
+  - `PUT /api/lists/{id}/tasks/{taskId}` → `PUT /lists/{id}/tasks/{taskId}`
+  - `DELETE /api/lists/{id}/tasks/{taskId}` → `DELETE /lists/{id}/tasks/{taskId}`
+
+### 部署记录
+
+- 原 `0.1.0-alpha.5` 撤回：预发布标识低于 GA `0.1.0`，SemVer 排序失效，改发 `0.2.0-alpha.1`。
+- FC 已运行本构建（`/healthz` 200、`/health` 404）。
+- `Deploy Provider` 曾因 `qtcloud-execute-lite` 桶不在 Terraform state 失败；plan 已限定 provider 资源，lite 五个资源已 `terraform import` 收敛。
+- 系统级 API 网关已切到 `/lists` 等新路径，下线旧 `/api/*` 与 `/health` 路由；线上 `/healthz`、`/lists` 返回 200。
 
 ## [0.1.0] - 2026-09-03
 
@@ -18,7 +29,7 @@
 
 自 `0.1.0-alpha.4` 转正（GA 与 alpha.4 构建一致）。自 alpha.1 以来的完整能力：
 
-- 任务清单 API：`GET /api/lists`、`GET /api/lists/{id}/tasks`、`PUT upsert`、`DELETE` 任务
+- 任务清单 API：`GET /api/lists`、`GET /api/lists/{id}/tasks`、`PUT upsert`、`DELETE` 任务（`0.2.0-alpha.1` 起去除 `/api` 前缀，见该条目）
 - 数据源抽象（local / OSS）；FC 3.0 容器化部署 + Terraform IaC；数据文件 `data/tasks.json` 存 OSS
 - Task 模型：id/title/description/status/priority（Executor/Outcome 等规格字段演进中，见 docs/specification）
 
